@@ -1,0 +1,25 @@
+BÁO CÁO KIỂM CHỨNG - Movie Ratings Explorer
+Ngày chạy: 2026-11-23
+Dữ liệu: data/ml-100k (MovieLens 100K)
+
+ #  Giá trị kiểm tra                          Tính tay    Chương trình  Kết quả
+----------------------------------------------------------------------------------
+ 1  Tổng số rating                              100000          100000  PASS
+ 2  Số user khác nhau                              943             943  PASS
+ 3  Số phim                                       1682            1682  PASS
+ 4  Điểm trung bình toàn bộ                   3.529860        3.529860  PASS
+ 5  Số rating của phim 1 (Toy Story)               452             452  PASS
+ 6  Điểm trung bình của phim 1                3.878319        3.878319  PASS
+ 7  Số rating có điểm 5                          21201           21201  PASS
+----------------------------------------------------------------------------------
+Tổng kết: 7/7 giá trị khớp.
+
+Cách tính tay (PowerShell, trực tiếp từ file gốc, không dùng code của chương trình):
+  $d = Import-Csv -Path data\ml-100k\u.data -Delimiter "`t" -Header user,movie,rating,time
+  1. Tổng số rating: $d.Count
+  2. Số user khác nhau: ($d.user | Select-Object -Unique).Count
+  3. Số phim: (Get-Content data\ml-100k\u.item).Count
+  4. Điểm trung bình toàn bộ: ($d | Measure-Object -Property rating -Average).Average
+  5. Số rating của phim 1 (Toy Story): ($d | Where-Object { $_.movie -eq "1" }).Count
+  6. Điểm trung bình của phim 1: ($d | Where-Object { $_.movie -eq "1" } | Measure-Object -Property rating -Average).Average
+  7. Số rating có điểm 5: ($d | Where-Object { $_.rating -eq "5" }).Count

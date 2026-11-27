@@ -1,0 +1,159 @@
+# Hệ Thống gợi ý phim cùng điểm rating 
+
+Ứng dụng chạy hoàn toàn offline để khám phá bộ dữ liệu đánh giá phim **MovieLens 100K** (100.000 lượt đánh giá của 943 người dùng trên 1.682 phim) và đưa ra gợi ý bằng một luật đơn giản, giải thích được.
+
+Đề tài không sử dụng machine learning. Trọng tâm là đọc dữ liệu đáng tin cậy, lập chỉ mục, tổng hợp, lọc và diễn giải nhiều file dữ liệu.
+
+Giao diện như sau :
+===== MOVIE RATINGS EXPLORER =====
+ 1. Tìm phim (từ khóa, năm, thể loại)
+ 2. Top phim theo điểm trung bình
+ 3. Hồ sơ người dùng
+ 4. Gợi ý phim 
+ 0. Thoát
+
+ ## Yêu cầu
+
+- Python 3.11 trở lên (nhóm phát triển bằng Python 3.14)
+- NumPy và Matplotlib
+
+## Cài đặt (Windows PowerShell)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install numpy matplotlib
+```
+
+### Tải bộ dữ liệu
+
+Nguồn chính thức: https://grouplens.org/datasets/movielens/100k/
+
+Tải file `ml-100k.zip` (khoảng 5 MB), đặt vào thư mục `data`, rồi giải nén:
+
+```powershell
+mkdir data
+Expand-Archive -Path data\ml-100k.zip -DestinationPath data
+```
+
+**Giữ nguyên file `data\ml-100k.zip` và file `README` gốc trong `data\ml-100k`** (đề bài yêu cầu lưu bản gốc). Nếu PowerShell báo lỗi chứng chỉ SSL khi tải bằng lệnh, hãy tải bằng trình duyệt. Không mở file ZIP bằng trình soạn thảo văn bản vì có thể làm hỏng file.
+
+## Cách chạy
+
+Chạy từ thư mục gốc dự án, khi môi trường ảo đang bật:
+
+```powershell
+python main.py                        # menu chính
+python -m src.plots                   # chỉ vẽ biểu đồ
+python -m tests.validate              # báo cáo kiểm chứng
+python -m unittest tests.test_edge_cases -v   # kiểm thử tình huống lỗi
+```
+
+## Cấu trúc dự án
+
+```
+Gợi Ý Phim/
+├── main.py                 # điểm vào của chương trình
+├── config.json             # các ngưỡng có thể chỉnh
+├── data/
+│   ├── ml-100k.zip         # file gốc, giữ nguyên
+│   └── ml-100k/            # đã giải nén (có README gốc)
+├── src/
+│   ├── models.py           # class Movie, Rating
+│   ├── loaders.py          # đọc u.genre, u.item, u.data (bỏ qua dòng lỗi)
+│   ├── rating_store.py     # class RatingStore: chỉ mục theo user, theo phim, thống kê
+│   ├── config.py           # đọc config.json, có giá trị mặc định
+│   ├── analytics.py        # tìm kiếm, lọc, top phim
+│   ├── recommender.py      # class RecommendationService: hồ sơ user, luật gợi ý
+│   ├── plots.py            # 3 biểu đồ Matplotlib
+│   └── cli.py              # menu dòng lệnh
+├── tests/
+│   ├── validate.py         # báo cáo kiểm chứng (so sánh giá trị tính tay)
+│   └── test_edge_cases.py  # 26 bài kiểm thử tình huống lỗi
+└── outputs/                # biểu đồ PNG và validation_report.txt
+
+## Cấu hình (`config.json`)
+
+| Khóa | Mặc định | Ý nghĩa |
+|---|---|---|
+| `data_dir` | `data/ml-100k` | Thư mục chứa `u.data`, `u.item`, `u.genre` |
+| `min_rating_value` | 1 | Điểm thấp nhất hợp lệ |
+| `max_rating_value` | 5 | Điểm cao nhất hợp lệ (dòng ngoài khoảng bị bỏ qua) |
+| `min_ratings_for_top` | 50 | Số rating tối thiểu để phim được xếp hạng |
+| `top_n` | 10 | Số phim hiển thị trong bảng xếp hạng |
+| `search_max_results` | 20 | Số kết quả tối đa khi tìm kiếm |
+| `favorite_genres_count` | 3 | Số thể loại yêu thích trong hồ sơ người dùng |
+| `recommend_min_ratings` | 30 | Số rating tối thiểu để phim được đưa vào gợi ý |
+| `recommend_top_n` | 10 | Số phim gợi ý trả về |
+
+File cấu hình thiếu, sai cú pháp JSON hoặc có giá trị sai kiểu **không làm chương trình dừng**: chương trình in cảnh báo và dùng giá trị mặc định.
+
+## Về dữ liệu
+
+- `u.data`: phân cách bằng **Tab**, các cột là user id, movie id, rating (1-5), timestamp.
+- `u.item`: phân cách bằng dấu **`|`**, mã hóa **latin-1**. Có 5 cột đầu (id, tên, ngày phát hành, ngày phát hành video, link IMDb) rồi 19 cột cờ 0/1 cho các thể loại. Năm phát hành được tách từ cuối tên phim, ví dụ `Toy Story (1995)`.
+- `u.genre`: tên 19 thể loại, thứ tự khớp với các cột cờ của `u.item`.
+
+## Luật gợi ý (không dùng machine learning)
+
+Luật: *phổ biến có trọng số trong các thể loại người dùng ưa thích*.
+
+1. **Thể loại yêu thích** của người dùng là các thể loại họ đã chấm nhiều phim nhất.
+2. **Trọng số** của một thể loại = số phim người dùng đã chấm thuộc thể loại đó / tổng số phim người dùng đã chấm.
+3. Với mỗi phim **chưa xem** và có ít nhất `recommend_min_ratings` rating:
+   - độ hợp = tổng trọng số của các thể loại yêu thích mà phim có
+   - điểm gợi ý = độ hợp x điểm trung bình của phim
+4. Lấy các phim có điểm cao nhất; khi bằng điểm thì phim nhiều rating hơn xếp trước.
+
+Mỗi gợi ý kèm lý do (thể loại khớp, điểm trung bình, số rating). Giới hạn: luật chỉ đếm số phim theo thể loại, không xét người dùng chấm cao hay thấp; người dùng chưa có rating nào thì không gợi ý được.
+
+## Xử lý lỗi
+
+Chương trình **không dừng đột ngột** trong các tình huống sau:
+
+- User ID không tồn tại: thông báo không tìm thấy.
+- Phim chưa có rating: hiển thị "chưa có rating", không đưa vào bảng xếp hạng.
+- Dòng dữ liệu hỏng (sai số cột, giá trị không phải số, điểm ngoài khoảng cho phép, dòng trống): bỏ qua và đếm số dòng bị bỏ qua.
+- Rating trỏ tới phim không có trong `u.item`: tách riêng, không đưa vào chỉ mục.
+- Dữ liệu nhập từ menu sai (năm không phải số, thể loại không có, lựa chọn ngoài menu): hỏi lại.
+
+## Biểu đồ
+
+Chạy menu 5 (hoặc `python -m src.plots`), ảnh lưu trong `outputs`:
+
+1. `rating_distribution.png`: phân bố điểm rating.
+2. `ratings_per_genre.png`: số lượt rating theo thể loại (một phim nhiều thể loại được tính cho từng thể loại, nên tổng lớn hơn 100.000).
+3. `top_movies.png`: top phim theo điểm trung bình, chỉ gồm phim đủ số rating tối thiểu.
+
+## Kiểm chứng
+
+`python -m tests.validate` so sánh các giá trị **tính tay bằng PowerShell trực tiếp từ file gốc** (không dùng code của chương trình) với giá trị chương trình tính ra, rồi lưu bảng vào `outputs/validation_report.txt`.
+
+| # | Giá trị | Tính tay | Chương trình | Kết quả |
+|---|---|---|---|---|
+| 1 | Tổng số rating | 100000 | 100000 | PASS |
+| 2 | Số user khác nhau | 943 | 943 | PASS |
+| 3 | Số phim | 1682 | 1682 | PASS |
+| 4 | Điểm trung bình toàn bộ | 3.529860 | 3.529860 | PASS |
+| 5 | Số rating của phim 1 (Toy Story) | 452 | 452 | PASS |
+| 6 | Điểm trung bình của phim 1 | 3.878319 | 3.878319 | PASS |
+| 7 | Số rating có điểm 5 | 21201 | 21201 | PASS |
+
+Lệnh PowerShell đã dùng cho từng giá trị nằm trong `outputs/validation_report.txt`.
+
+## Kiểm thử
+
+`python -m unittest tests.test_edge_cases -v` chạy 26 bài kiểm thử trên dữ liệu nhỏ tự tạo (không cần file MovieLens): dòng dữ liệu hỏng, user lạ, phim chưa có rating, kho dữ liệu rỗng, ngưỡng rating tối thiểu, lọc theo năm và thể loại, luật gợi ý, file cấu hình sai. Tất cả phải ra `OK`.
+
+## Phân công nhóm
+
+| Thành viên | Phần việc | File chính |
+|---|---|---|
+| (điền tên) | Dataset, môi trường, file cấu hình | `config.json`, `src/config.py` |
+| (điền tên) | Loader và chỉ mục | `src/models.py`, `src/loaders.py`, `src/rating_store.py` |
+| (điền tên) | Phân tích, tìm kiếm, hồ sơ, luật gợi ý | `src/analytics.py`, `src/recommender.py` |
+| (điền tên) | Biểu đồ, kiểm thử, tài liệu, menu | `src/plots.py`, `src/cli.py`, `tests/`, `README.md` |
+
+## Nguồn dữ liệu
+
+MovieLens 100K do GroupLens Research (Đại học Minnesota) cung cấp. Điều kiện sử dụng nằm trong file `README` đi kèm bộ dữ liệu. Khi trích dẫn: F. Maxwell Harper và Joseph A. Konstan, *The MovieLens Datasets: History and Context*, ACM Transactions on Interactive Intelligent Systems 5(4), 2015.

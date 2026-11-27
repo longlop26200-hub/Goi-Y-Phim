@@ -1,0 +1,11 @@
+﻿{
+    "data_dir": "data/ml-100k",
+    "min_rating_value": 1,
+    "max_rating_value": 5,
+    "min_ratings_for_top": 50,
+    "top_n": 10,
+    "search_max_results": 20,
+    "favorite_genres_count": 3,
+    "recommend_min_ratings": 30,
+    "recommend_top_n": 10
+}
