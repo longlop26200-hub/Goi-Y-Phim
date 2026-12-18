@@ -19,7 +19,7 @@ def main():
         
     except FileNotFoundError as e:
         print(f"Lỗi không tìm thấy file dữ liệu: {e.filename}")
-        print("Vui lòng kiểm tra lại đường dẫn dữ liệu trong config.")
+        print("Vui lòng kiểm tra lại đường dẫn dữ liệu trong config")
         return
     
 
