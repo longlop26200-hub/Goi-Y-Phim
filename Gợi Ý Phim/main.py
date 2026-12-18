@@ -23,8 +23,8 @@ def main():
         return
     
 
-    print(f"Đã tải {len(movies)} phim, bỏ qua {len(skipped_movies)} dòng.")
-    print(f"Đã tải {len(ratings)} rating, bỏ qua {len(skipped_ratings)} dòng.")
+    print(f"Đã tải {len(movies)} phim, bỏ qua {len(skipped_movies)} dòng")
+    print(f"Đã tải {len(ratings)} rating, bỏ qua {len(skipped_ratings)} dòng")
         
     store = RatingStore(movies, ratings)
     recommender = RecommendationService(store, config)
