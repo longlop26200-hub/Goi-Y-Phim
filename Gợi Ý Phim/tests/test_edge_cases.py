@@ -14,7 +14,7 @@ GENRES = ["Comedy", "Drama"]
 
 
 def write_file(folder, name, text):
-    """Ghi một file tạm (newline='' để giữ nguyên \\r\\n nếu có)."""
+    """Ghi một file tạm (newline='' để giữ nguyên \\r\\n nếu có)"""
     path = os.path.join(folder, name)
     with open(path, "w", encoding="latin-1", newline="") as f:
         f.write(text)
@@ -22,20 +22,19 @@ def write_file(folder, name, text):
 
 
 def make_store():
-    """Bộ dữ liệu nhỏ, mọi kết quả đều tính tay được."""
     movies = {
         1: Movie(movie_id=1, title="Alpha", year=1990, genres=["Comedy"]),
         2: Movie(movie_id=2, title="Beta", year=1991, genres=["Drama"]),
-        3: Movie(movie_id=3, title="Gamma", year=None, genres=["Comedy", "Drama"]),   # không có năm
-        4: Movie(movie_id=4, title="Delta", year=1992, genres=["Comedy"]),            # không ai chấm
-        5: Movie(movie_id=5, title="Epsilon", year=1993, genres=["Comedy"]),          # chỉ 1 rating
+        3: Movie(movie_id=3, title="Gamma", year=None, genres=["Comedy", "Drama"]),   #không có năm
+        4: Movie(movie_id=4, title="Delta", year=1992, genres=["Comedy"]),            #không ai chấm
+        5: Movie(movie_id=5, title="Epsilon", year=1993, genres=["Comedy"]),          #chỉ 1 rating
     }
     ratings = [
         Rating(1, 1, 5, 0), Rating(1, 2, 4, 0),
         Rating(2, 1, 4, 0), Rating(2, 2, 2, 0), Rating(2, 3, 5, 0),
         Rating(3, 1, 3, 0), Rating(3, 3, 1, 0),
         Rating(4, 5, 5, 0),
-        Rating(5, 99, 3, 0),        # phim 99 không tồn tại trong danh sách phim
+        Rating(5, 99, 3, 0),        #phim 99 không tồn tại trong danh sách phim
     ]
     return RatingStore(movies, ratings)
 
@@ -69,12 +68,12 @@ class LoaderTests(unittest.TestCase):
         text = (
             "1\t1\t5\t100\n"
             "2\t1\t4\t100\n"
-            "abc\t1\t3\t100\n"       # user id không phải số
-            "1\t2\t0\t100\n"         # điểm 0 ngoài khoảng 1-5
-            "1\t2\t6\t100\n"         # điểm 6 ngoài khoảng 1-5
-            "1\t2\t3.5\t100\n"       # điểm không phải số nguyên
-            "1\t2\n"                 # thiếu cột
-            "\n"                     # dòng trống: bỏ qua, không tính là lỗi
+            "abc\t1\t3\t100\n"       #user id không phải số
+            "1\t2\t0\t100\n"         #điểm 0 ngoài khoảng 1-5
+            "1\t2\t6\t100\n"         #điểm 6 ngoài khoảng 1-5
+            "1\t2\t3.5\t100\n"       #điểm không phải số nguyên
+            "1\t2\n"                 #thiếu cột
+            "\n"                     #dòng trống: bỏ qua, không tính là lỗi
             "3\t2\t3\t100\n"
         )
         with tempfile.TemporaryDirectory() as folder:
@@ -145,9 +144,9 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_top_movies_respects_minimum_ratings(self):
         top = [m.movie_id for m, _, _ in top_movies(self.store, 2, 10)]
-        self.assertEqual(top, [1, 2, 3])          # phim 5 (1 rating, điểm 5.0) bị loại
+        self.assertEqual(top, [1, 2, 3])          #phim 5 (1 rating, điểm 5.0) bị loại
         top = [m.movie_id for m, _, _ in top_movies(self.store, 1, 10)]
-        self.assertEqual(top, [5, 1, 2, 3])       # hạ ngưỡng xuống 1 thì phim 5 đứng đầu
+        self.assertEqual(top, [5, 1, 2, 3])       #hạ ngưỡng xuống 1 thì phim 5 đứng đầu
         self.assertEqual(top_movies(self.store, 100, 10), [])
         self.assertEqual(len(top_movies(self.store, 1, 2)), 2)
 
@@ -193,7 +192,7 @@ class RecommenderTests(unittest.TestCase):
     def test_recommendations_exclude_seen_and_unrated_movies(self):
         recs = self.service.recommend(4)
         ids = [r["movie"].movie_id for r in recs]
-        self.assertEqual(ids, [1, 3])             # không có 5 (đã xem) và 4 (chưa ai chấm)
+        self.assertEqual(ids, [1, 3])            
 
     def test_recommendations_never_include_watched_movies(self):
         seen = {r.movie_id for r in self.store.get_user_ratings(1)}

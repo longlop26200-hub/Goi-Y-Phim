@@ -3,7 +3,7 @@ from collections import Counter
 
 import matplotlib
 
-matplotlib.use("Agg")  # chỉ lưu file ảnh, không mở cửa sổ -> không làm đứng menu
+matplotlib.use("Agg")  
 import matplotlib.pyplot as plt
 
 from src.analytics import top_movies
@@ -17,9 +17,8 @@ def _save(fig, output_dir, filename):
     plt.close(fig)
     return path
 
-
+#Biểu đồ 1: có bao nhiêu rating cho từng mức điểm.
 def plot_rating_distribution(store, output_dir="outputs", min_rating=1, max_rating=5):
-    """Biểu đồ 1: có bao nhiêu rating cho từng mức điểm."""
     dist = store.rating_distribution(min_rating, max_rating)
     scores = list(dist.keys())
     counts = list(dist.values())
@@ -35,17 +34,15 @@ def plot_rating_distribution(store, output_dir="outputs", min_rating=1, max_rati
     ax.set_ylim(0, max(max(counts, default=0), 1) * 1.1)
     return _save(fig, output_dir, "rating_distribution.png")
 
-
+#Biểu đồ 2: số lượt rating theo thể loại, một phim thuộc nhiều thể loại sẽ được tính cho từng thể loại của nó.
 def plot_ratings_per_genre(store, output_dir="outputs"):
-    """Biểu đồ 2: số lượt rating theo thể loại.
-    Một phim thuộc nhiều thể loại sẽ được tính cho từng thể loại của nó."""
     counts = Counter()
     for movie_id, movie in store.movies.items():
         n = store.movie_rating_count(movie_id)
         for genre in movie.genres:
             counts[genre] += n
 
-    items = sorted(counts.items(), key=lambda kv: kv[1])  # tăng dần để thanh dài nhất nằm trên cùng
+    items = sorted(counts.items(), key=lambda kv: kv[1])  
     names = [name for name, _ in items]
     values = [value for _, value in items]
 
@@ -59,9 +56,8 @@ def plot_ratings_per_genre(store, output_dir="outputs"):
     ax.set_xlim(0, max(max(values, default=0), 1) * 1.15)
     return _save(fig, output_dir, "ratings_per_genre.png")
 
-
+#Biểu đồ 3: top phim theo điểm trung bình, CHỈ gồm phim đủ số rating tối thiểu.
 def plot_top_movies(store, min_ratings, top_n, output_dir="outputs"):
-    """Biểu đồ 3: top phim theo điểm trung bình, CHỈ gồm phim đủ số rating tối thiểu."""
     rows = top_movies(store, min_ratings, top_n)
     rows = list(reversed(rows))  # để hạng 1 nằm trên cùng
 
@@ -81,9 +77,8 @@ def plot_top_movies(store, min_ratings, top_n, output_dir="outputs"):
     ax.set_xlabel("Điểm trung bình (số trong ngoặc = số lượt rating)")
     return _save(fig, output_dir, "top_movies.png")
 
-
+#Vẽ và lưu cả 3 biểu đồ. Trả về list đường dẫn các file đã lưu.
 def save_all_plots(store, config, output_dir="outputs"):
-    """Vẽ và lưu cả 3 biểu đồ. Trả về list đường dẫn các file đã lưu."""
     return [
         plot_rating_distribution(store, output_dir,
                                  config["min_rating_value"], config["max_rating_value"]),

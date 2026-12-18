@@ -7,10 +7,11 @@ class RecommendationService:
         self.favorite_genres_count = config["favorite_genres_count"]
         self.min_ratings = config["recommend_min_ratings"]
         self.default_top_n = config["recommend_top_n"]
-        # Tính một lần: {movie_id: (số rating, điểm trung bình)}
+        #Tính một lần: {movie_id: (số rating, điểm trung bình)}
         self._movie_stats = store.movie_stats()
 
-    def user_profile(self, user_id): #Hồ sơ người dùng (không tồn tại hoặc chưa chấm phim nào thì trả về None)
+    def user_profile(self, user_id): 
+        #Hồ sơ người dùng (không tồn tại hoặc chưa chấm phim nào thì trả về None)
         ratings = self.store.get_user_ratings(user_id)
         if not ratings:
             return None
@@ -22,7 +23,7 @@ class RecommendationService:
                 continue
             genre_counts.update(movie.genres)
 
-        # Nhiều phim nhất xếp trước; bằng nhau thì theo tên thể loại cho ổn định
+        #Nhiều phim nhất xếp trước; bằng nhau thì theo tên thể loại cho ổn định
         favorites = sorted(genre_counts.items(), key=lambda item: (-item[1], item[0]))
         favorites = favorites[:self.favorite_genres_count]
 
@@ -30,7 +31,7 @@ class RecommendationService:
             "user_id": user_id,
             "rating_count": len(ratings),
             "mean_rating": self.store.user_mean(user_id),
-            "favorite_genres": favorites,    # list các bộ (thể loại, số phim đã chấm)
+            "favorite_genres": favorites,    #list các bộ (thể loại, số phim đã có rating)
         }
 
     def recommend(self, user_id, top_n=None):
@@ -72,7 +73,7 @@ class RecommendationService:
 
     @staticmethod
     def explain(rec):
-        """Một câu giải thích vì sao phim được gợi ý."""
+    #Một câu giải thích vì sao phim được gợi ý
         genres = ", ".join(rec["matched_genres"])
         return f"hợp thể loại {genres}; {rec['mean']:.2f} điểm TB từ {rec['count']} rating"
 

@@ -29,18 +29,18 @@ class RatingStore:
         return sorted(self._by_user)
 
     def get_user_ratings(self, user_id):
-        # Danh sach rating cua user_id, tra ve [] neu ko co
+        #danh sach rating cua user_id, tra ve khong neu ko co
         return list(self._by_user.get(user_id, []))
 
     def get_movie_ratings(self, movie_id):
-        # Danh sach rating cua movie_id, tra ve [] neu ko co
+        #danh sach rating cua movie_id, tra ve khong neu ko co
         return list(self._by_movie.get(movie_id, []))
 
     def title_of(self, movie_id):
         movie = self.get_movie(movie_id)
         return movie.title_with_year() if movie else None
 
-    # Thong ke
+    #thong ke
     @property
     def rating_count(self):
         return sum(len(v) for v in self._by_user.values())
@@ -48,21 +48,21 @@ class RatingStore:
     def movie_rating_count(self, movie_id):
         return len(self._by_movie.get(movie_id, []))
 
-    # Diem TB cua phim
+    #diem TB cua phim
     def movie_mean(self, movie_id):
         ratings = self._by_movie.get(movie_id, [])
         if not ratings:
             return None
         return float(np.mean([r.value for r in ratings]))
 
-    # Diem TB cua user
+    #diem TB cua user
     def user_mean(self, user_id):
         ratings = self._by_user.get(user_id, [])
         if not ratings:
             return None
         return float(np.mean([r.value for r in ratings]))
 
-    # Diem TB cua toan bo rating
+    #diem TB cua toan bo rating
     def global_mean(self):
         values = [r.value for r in self._iter_ratings()]
         if not values:
@@ -77,6 +77,7 @@ class RatingStore:
             counts = np.zeros(max_rating + 1, dtype=int)
         return {score: int(counts[score]) for score in range(min_rating, max_rating + 1)}
 
+#tinh mot lan cho moi phim: {movie_id: (so rating, diem trung binh)}, chi gom phim co it nhat 1 rating"""
     def movie_stats(self):
         """Tinh mot lan cho moi phim: {movie_id: (so rating, diem trung binh)}.
         Chi gom phim co it nhat 1 rating."""
@@ -87,8 +88,8 @@ class RatingStore:
         ids = np.array([r.movie_id for r in ratings], dtype=int)
         values = np.array([r.value for r in ratings], dtype=float)
 
-        counts = np.bincount(ids)                    # dem theo movie_id
-        sums = np.bincount(ids, weights=values)      # tong diem theo movie_id
+        counts = np.bincount(ids)                    #dem theo movie_id
+        sums = np.bincount(ids, weights=values)      #tong diem theo movie_id
 
         stats = {}
         for movie_id in np.nonzero(counts)[0]:

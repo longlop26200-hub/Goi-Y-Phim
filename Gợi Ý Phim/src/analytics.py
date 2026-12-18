@@ -63,7 +63,7 @@ if __name__ == "__main__":
     for movie in results:
         print("  ", movie)
 
-    #Lọc theo năm + thể loại (không dùng từ khóa)
+    #Lọc theo năm và thể loại (không dùng từ khóa)
     results, total = search_movies(store, "", year_from=1996, year_to=1996,
                                    genre="documentary", max_results=5)
     print(f"\nPhim Documentary năm 1996: {total} phim (hiển thị tối đa 5)")

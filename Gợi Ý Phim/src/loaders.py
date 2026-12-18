@@ -2,7 +2,7 @@ import re
 
 from src.models import Movie, Rating
 
-#Khop nam o cuoi tieu de phim 
+#khop nam o cuoi tieu de phim 
 YEAR_PATTERN = re.compile(r'\((\d{4})\)$')
 
 #doc u.genre de tra ve list ten the loai phim theo dung thu tu cot co trong u.item
@@ -17,7 +17,7 @@ def load_genres(genres_file):
             by_index[int(index)] = name
     return [by_index[i] for i in sorted(by_index)]
 
-#Hien nam sau tieu de neu co
+#hien nam sau tieu de neu co
 def split_title_year(title):
     match = YEAR_PATTERN.search(title)
     if match:
@@ -30,7 +30,7 @@ def split_title_year(title):
 def load_movies(item_path, genre_names):
     movies = {}
     skipped = []
-    expected_columns = 5 + len(genre_names)  # 5 cột đầu + các cột cờ thể loại
+    expected_columns = 5 + len(genre_names)  #5 cot dau voi cac cot co the loai
 
     with open(item_path, encoding="latin-1") as f:
         for line_no, line in enumerate(f, start=1):
