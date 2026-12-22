@@ -44,7 +44,7 @@ def is_match(manual, program):
     return manual == program 
 
 def run_validation(store, checks):
-    """Trả về (list các dòng kết quả, số mục khớp)."""
+    """Trả về (list các dòng kết quả, số mục khớp)"""
     rows = []
     passed = 0
     for index, (name, how, manual, getter) in enumerate(checks, start=1):
