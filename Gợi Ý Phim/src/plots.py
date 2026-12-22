@@ -17,7 +17,7 @@ def _save(fig, output_dir, filename):
     plt.close(fig)
     return path
 
-#Biểu đồ 1: có bao nhiêu rating cho từng mức điểm.
+#Biểu đồ 1: có bao nhiêu rating cho từng mức điểm
 def plot_rating_distribution(store, output_dir="outputs", min_rating=1, max_rating=5):
     dist = store.rating_distribution(min_rating, max_rating)
     scores = list(dist.keys())
@@ -25,16 +25,16 @@ def plot_rating_distribution(store, output_dir="outputs", min_rating=1, max_rati
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     bars = ax.bar([str(s) for s in scores], counts, color="#4C72B0")
-    ax.set_title("Phân bố điểm rating")
-    ax.set_xlabel("Điểm rating")
-    ax.set_ylabel("Số lượng rating")
+    ax.set_title("Rating score distribution")
+    ax.set_xlabel("Rating score")
+    ax.set_ylabel("Number of rating")
     for bar, count in zip(bars, counts):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height(), f"{count:,}",
                 ha="center", va="bottom", fontsize=9)
     ax.set_ylim(0, max(max(counts, default=0), 1) * 1.1)
     return _save(fig, output_dir, "rating_distribution.png")
 
-#Biểu đồ 2: số lượt rating theo thể loại, một phim thuộc nhiều thể loại sẽ được tính cho từng thể loại của nó.
+#Biểu đồ 2: số lượt rating theo thể loại, một phim thuộc nhiều thể loại sẽ được tính cho từng thể loại của nó
 def plot_ratings_per_genre(store, output_dir="outputs"):
     counts = Counter()
     for movie_id, movie in store.movies.items():
@@ -48,19 +48,18 @@ def plot_ratings_per_genre(store, output_dir="outputs"):
 
     fig, ax = plt.subplots(figsize=(8, 6))
     bars = ax.barh(names, values, color="#55A868")
-    ax.set_title("Số lượt rating theo thể loại")
-    ax.set_xlabel("Số lượt rating (phim nhiều thể loại được tính cho từng thể loại)")
+    ax.set_title("Ratings per genre")
+    ax.set_xlabel("Rating count (multi-genre movies counted once per genre)")
     for bar, value in zip(bars, values):
         ax.text(bar.get_width(), bar.get_y() + bar.get_height() / 2, f" {value:,}",
                 va="center", fontsize=8)
     ax.set_xlim(0, max(max(values, default=0), 1) * 1.15)
     return _save(fig, output_dir, "ratings_per_genre.png")
 
-#Biểu đồ 3: top phim theo điểm trung bình, CHỈ gồm phim đủ số rating tối thiểu.
+#Biểu đồ 3: top phim theo điểm trung bình, chỉ gồm phim đủ số rating tối thiểu
 def plot_top_movies(store, min_ratings, top_n, output_dir="outputs"):
     rows = top_movies(store, min_ratings, top_n)
-    rows = list(reversed(rows))  # để hạng 1 nằm trên cùng
-
+    rows = list(reversed(rows))  
     fig, ax = plt.subplots(figsize=(9, 5.5))
     if rows:
         labels = [f"{movie.title_with_year()} ({count})" for movie, count, _ in rows]
@@ -71,13 +70,13 @@ def plot_top_movies(store, min_ratings, top_n, output_dir="outputs"):
                     va="center", fontsize=9)
         ax.set_xlim(0, 5.5)
     else:
-        ax.text(0.5, 0.5, "Không có phim nào đủ số rating tối thiểu",
+        ax.text(0.5, 0.5, "No movies meet the minimum rating count",
                 ha="center", va="center", transform=ax.transAxes)
-    ax.set_title(f"Top {top_n} phim (ít nhất {min_ratings} rating)")
-    ax.set_xlabel("Điểm trung bình (số trong ngoặc = số lượt rating)")
+    ax.set_title(f"Top {top_n} movies (at least {min_ratings} ratings)")
+    ax.set_xlabel("Mean rating (in parentheses equal rating count)")
     return _save(fig, output_dir, "top_movies.png")
 
-#Vẽ và lưu cả 3 biểu đồ. Trả về list đường dẫn các file đã lưu.
+#Vẽ và lưu cả 3 biểu đồ. Trả về list đường dẫn các file đã lưu
 def save_all_plots(store, config, output_dir="outputs"):
     return [
         plot_rating_distribution(store, output_dir,
@@ -86,7 +85,6 @@ def save_all_plots(store, config, output_dir="outputs"):
         plot_top_movies(store, config["min_ratings_for_top"], config["top_n"], output_dir),
     ]
 
-
 if __name__ == "__main__":
     from src.config import load_config
     from src.loaders import load_genres, load_movies, load_ratings
@@ -94,7 +92,7 @@ if __name__ == "__main__":
 
     config, warnings = load_config()
     for w in warnings:
-        print("Cảnh báo:", w)
+        print("Warning:", w)
 
     data_dir = config["data_dir"]
     genre_names = load_genres(f"{data_dir}/u.genre")
@@ -104,4 +102,4 @@ if __name__ == "__main__":
     store = RatingStore(movies, ratings)
 
     for path in save_all_plots(store, config):
-        print("Đã lưu:", path)
+        print("Saved:", path)
