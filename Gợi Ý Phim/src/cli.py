@@ -2,16 +2,13 @@ from src.analytics import search_movies, top_movies
 
 MENU = """
 ===== MOVIE RATINGS EXPLORER =====
- 1. Tìm phim (từ khóa, năm, thể loại)
- 2. Top phim theo điểm trung bình
- 3. Hồ sơ người dùng
- 4. Gợi ý phim 
- 0. Thoát
+ 1. Search movies (keyword, year, genre)
+ 2. Top movies by average rating
+ 3. User profile
+ 4. Movie recommendations
+ 0. Exit
 """
 
-#Hỏi một số nguyên
-#Bỏ trống ra None
-#Nhập sai thì hỏi lại
 def ask_int(prompt):
     while True:
         text = input(prompt).strip()
@@ -20,49 +17,47 @@ def ask_int(prompt):
         try:
             return int(text)
         except ValueError:
-            print("Vui lòng nhập một số nguyên (hoặc bỏ trống để bỏ qua)")
+            print("Please enter an integer (or leave blank to skip)")
 
-#Hỏi thể loại, bỏ trống thì thành None
-#Gõ ? để xem danh sách, tên sai thì hỏi lại
 def ask_genre(all_genres):
     while True:
-        text = input("Thể loại (bỏ trống = bỏ qua, gõ ? để xem danh sách): ").strip()
+        text = input("Genre (blank = skip, type ? to see the list): ").strip()
         if not text:
             return None
         if text == "?":
-            print("Các thể loại:", ", ".join(all_genres))
+            print("Genres:", ", ".join(all_genres))
             continue
         match = next((g for g in all_genres if g.casefold() == text.casefold()), None)
         if match:
             return match
-        print(f"Không có thể loại '{text}'. Gõ ? để xem danh sách")
+        print(f"There is no genre '{text}'. Type ? to see the list")
 
-#Một dòng mô tả phim kèm thống kê rating (phim chưa có rating vẫn hiển thị được)
+#One line describing a movie with its rating stats (movies with no ratings are still shown)
 def format_movie_line(store, movie):
     count = store.movie_rating_count(movie.movie_id)
     if count:
-        stats = f"{count} rating, TB {store.movie_mean(movie.movie_id):.2f}"
+        stats = f"{count} ratings, avg {store.movie_mean(movie.movie_id):.2f}"
     else:
-        stats = "chưa có rating"
+        stats = "no ratings yet"
     return f"{movie} | {stats}"
 
 
 def action_search(store, config, all_genres):
-    keyword = input("Từ khóa trong tên phim (bỏ trống = bỏ qua): ").strip()
-    year_from = ask_int("Từ năm (bỏ trống = bỏ qua): ")
-    year_to = ask_int("Đến năm (bỏ trống = bỏ qua): ")
+    keyword = input("Keyword in movie title (blank = skip): ").strip()
+    year_from = ask_int("From year (blank = skip): ")
+    year_to = ask_int("To year (blank = skip): ")
     genre = ask_genre(all_genres)
 
     results, total = search_movies(store, keyword, year_from, year_to, genre,
                                    max_results=config["search_max_results"])
     if total == 0:
-        print("\nKhông tìm thấy phim nào phù hợp")
+        print("\nNo matching movies found")
         return
 
     print()
     for i, movie in enumerate(results, start=1):
         print(f"{i:>3}. {format_movie_line(store, movie)}")
-    print(f"\nHiển thị {len(results)}/{total} phim")
+    print(f"\nShowing {len(results)}/{total} movies")
 
 
 def action_top(store, config, all_genres):
@@ -71,46 +66,46 @@ def action_top(store, config, all_genres):
     top_n = config["top_n"]
 
     rows = top_movies(store, min_ratings, top_n, genre=genre)
-    title = f"Top {top_n} phim" + (f" thể loại {genre}" if genre else "")
-    print(f"\n{title} (chỉ tính phim có ít nhất {min_ratings} rating):")
+    title = f"Top {top_n} movies" + (f" in genre {genre}" if genre else "")
+    print(f"\n{title} (only movies with at least {min_ratings} ratings):")
     if not rows:
-        print(" Không có phim nào đủ yêu cầu")
+        print(" No movies meet the requirements")
         return
     for rank, (movie, count, mean) in enumerate(rows, start=1):
-        print(f"{rank:>3}. {mean:.3f} ({count} rating) - {movie.title_with_year()}")
+        print(f"{rank:>3}. {mean:.3f} ({count} ratings) - {movie.title_with_year()}")
 
 
 def action_profile(service):
-    user_id = ask_int("Nhập user ID (bỏ trống để quay lại): ")
+    user_id = ask_int("Enter user ID (blank to go back): ")
     if user_id is None:
         return
 
     profile = service.user_profile(user_id)
     if profile is None:
-        print(f"\nKhông tìm thấy user {user_id} hoặc user chưa chấm phim nào")
+        print(f"\nUser {user_id} was not found or has not rated any movies")
         return
 
     print(f"\nUser {user_id}")
-    print(f"Số rating: {profile['rating_count']}")
-    print(f"Điểm trung bình: {profile['mean_rating']:.3f}")
-    print("Thể loại yêu thích:",
-          ", ".join(f"{g} ({n} phim)" for g, n in profile["favorite_genres"]))
+    print(f"Number of ratings: {profile['rating_count']}")
+    print(f"Average rating: {profile['mean_rating']:.3f}")
+    print("Favorite genres:",
+          ", ".join(f"{g} ({n} movies)" for g, n in profile["favorite_genres"]))
 
 
 def action_recommend(service, config):
-    user_id = ask_int("Nhập user ID (bỏ trống để quay lại): ")
+    user_id = ask_int("Enter user ID (blank to go back): ")
     if user_id is None:
         return
 
     recs = service.recommend(user_id)
     if not recs:
-        print(f"\nKhông thể gợi ý cho user {user_id} (user không tồn tại, "
-              f"chưa chấm phim nào, hoặc không có phim phù hợp)")
+        print(f"\nCannot recommend for user {user_id} (user does not exist, "
+              f"has not rated any movies, or there are no suitable movies)")
         return
 
-    print(f"\nGợi ý {len(recs)} phim cho user {user_id}:")
+    print(f"\n{len(recs)} movie recommendations for user {user_id}:")
     for rank, rec in enumerate(recs, start=1):
-        print(f"{rank:>3}. {rec['movie'].title_with_year()} [điểm {rec['score']:.2f}]")
+        print(f"{rank:>3}. {rec['movie'].title_with_year()} [score {rec['score']:.2f}]")
         print(f"       {service.explain(rec)}")
 
 
@@ -126,16 +121,16 @@ def run_cli(store, service, config):
     while True:
         print(MENU)
         try:
-            choice = input("Chọn chức năng: ").strip()
+            choice = input("Choose an option: ").strip()
             if choice == "0":
                 break
             action = actions.get(choice)
             if action is None:
-                print("Lựa chọn không hợp lệ, hãy nhập một số trong menu")
+                print("Invalid choice, please enter a number from the menu")
                 continue
             action()
         except (KeyboardInterrupt, EOFError):
             print()
             break
 
-    print("Tạm biệt!")
+    print("Goodbye")
