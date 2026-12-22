@@ -2,7 +2,7 @@ from src.analytics import search_movies, top_movies
 
 MENU = """
 ===== MOVIE RATINGS EXPLORER =====
- 1. Looking for movies (keywords, year of release, genre).
+ 1. Looking up movies (keywords, year of release, genre).
  2. Top-rated movies based on average score. 
  3. User profile
  4. Movie recommendations
