@@ -15,7 +15,7 @@ def load_genres(genres_file):
             by_index[int(index)] = name
     return [by_index[i] for i in sorted(by_index)]
 
-#split the year from the title, if there is one
+#chia nam tren tieu de neu co
 def split_title_year(title):
     match = YEAR_PATTERN.search(title)
     if match:
@@ -28,7 +28,7 @@ def split_title_year(title):
 def load_movies(item_path, genre_names):
     movies = {}
     skipped = []
-    expected_columns = 5 + len(genre_names)  #the first 5 columns plus the genre columns
+    expected_columns = 5 + len(genre_names) 
 
     with open(item_path, encoding="latin-1") as f:
         for line_no, line in enumerate(f, start=1):
