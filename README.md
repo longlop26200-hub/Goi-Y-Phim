@@ -166,14 +166,6 @@ The PowerShell commands we used for each value are written in `outputs/validatio
 
 `python -m unittest tests.test_edge_cases -v` runs the unit tests on a tiny dataset we made ourselves, so it does not need the MovieLens files. It covers bad data rows, unknown users, movies with no ratings, an empty store, the minimum rating threshold, year and genre filters, the recommendation rule, and broken config files. Every test should say `OK`
 
-## Team
-
-| Member | Part | Main files |
-|---|---|---|
-| (name) | Dataset, environment, config file | `config.json`, `src/config.py` |
-| (name) | Loaders and indexes | `src/models.py`, `src/loaders.py`, `src/rating_store.py` |
-| (name) | Analytics, search, profile, recommendation rule | `src/analytics.py`, `src/recommender.py` |
-| (name) | Charts, tests, documentation, menu | `src/plots.py`, `src/cli.py`, `tests/`, `README.md` |
 
 ## Data source
 
