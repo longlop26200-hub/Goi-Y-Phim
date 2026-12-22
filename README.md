@@ -1,26 +1,36 @@
-﻿# Goi-Y-Phim
-# Goi-Y-Phim
+﻿# Movie Ratings Explorer and Recommendation Baseline
 
-# Hệ Thống gợi ý phim cùng điểm rating 
+A small offline CLI app that explores the MovieLens 100K dataset (100000 ratings from 943 users on 1682 movies) and recommends movies with a simple rule 
 
-Ứng dụng chạy hoàn toàn offline để khám phá bộ dữ liệu đánh giá phim **MovieLens 100K** (100.000 lượt đánh giá của 943 người dùng trên 1.682 phim) và đưa ra gợi ý bằng một luật đơn giản, giải thích được.
+This project does not use machine learning. The goal is to load messy data safely, index it, aggregate it, filter it, and explain the results
 
-Đề tài không sử dụng machine learning. Trọng tâm là đọc dữ liệu đáng tin cậy, lập chỉ mục, tổng hợp, lọc và diễn giải nhiều file dữ liệu.
+# What it can do
 
-Giao diện như sau :
+| Feature | Description |
+|---|---|
+| Search movies | Find movies by title keyword, then filter by release year and genre |
+| Top movies | Rank movies by average rating, but only if they have enough ratings |
+| User profile | Show a user's rating count, average rating and favorite genres |
+| Recommendations | Suggest unseen movies using a rule based on the user's favorite genres |
+| Charts | Save 3 charts as PNG files |
+| Validation | Compare values we calculated by hand with the program's output |
+
+The menu looks like this:
+```
 ===== MOVIE RATINGS EXPLORER =====
- 1. Tìm phim (từ khóa, năm, thể loại)
- 2. Top phim theo điểm trung bình
- 3. Hồ sơ người dùng
- 4. Gợi ý phim 
- 0. Thoát
+ 1. Search movies (keyword, year, genre)
+ 2. Top movies by average rating
+ 3. User profile
+ 4. Recommend movies for a user
+ 0. Exit
+```
 
- ## Yêu cầu
+## Requirements
 
-- Python 3.11 trở lên (nhóm phát triển bằng Python 3.14)
-- NumPy và Matplotlib
+- Python 3.11 or newer (we used Python 3.14)
+- NumPy and Matplotlib
 
-## Cài đặt (Windows PowerShell)
+## Setup (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -28,127 +38,143 @@ python -m venv .venv
 python -m pip install numpy matplotlib
 ```
 
-### Tải bộ dữ liệu
-
-Nguồn chính thức: https://grouplens.org/datasets/movielens/100k/
-
-Tải file `ml-100k.zip` (khoảng 5 MB), đặt vào thư mục `data`, rồi giải nén:
+If PowerShell says running scripts is disabled, run this once and activate again
 
 ```powershell
-mkdir data
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+### Getting the dataset
+
+Download `ml-100k.zip` (about 5 MB) from the official page: https://grouplens.org/datasets/movielens/100k/
+
+Put it in the `data` folder and extract it
+
+```powershell
 Expand-Archive -Path data\ml-100k.zip -DestinationPath data
 ```
 
-**Giữ nguyên file `data\ml-100k.zip` và file `README` gốc trong `data\ml-100k`** (đề bài yêu cầu lưu bản gốc). Nếu PowerShell báo lỗi chứng chỉ SSL khi tải bằng lệnh, hãy tải bằng trình duyệt. Không mở file ZIP bằng trình soạn thảo văn bản vì có thể làm hỏng file.
+Please keep the original `data\ml-100k.zip` and the original `README` inside `data\ml-100k`, because the assignment asks us to keep the raw data. If PowerShell shows an SSL certificate error when downloading by command, just download it with a browser instead. Do not open the ZIP file in a text editor, because it can corrupt the file
 
-## Cách chạy
+## How to run
 
-Chạy từ thư mục gốc dự án, khi môi trường ảo đang bật:
+Always run from the project root with the virtual environment turned on
 
 ```powershell
-python main.py                        # menu chính
-python -m src.plots                   # chỉ vẽ biểu đồ
-python -m tests.validate              # báo cáo kiểm chứng
-python -m unittest tests.test_edge_cases -v   # kiểm thử tình huống lỗi
+python main.py                                  # main menu
+python -m src.plots                             # draw the charts only
+python -m tests.validate                        # validation report
+python -m unittest tests.test_edge_cases -v     # unit tests
 ```
 
-## Cấu trúc dự án
+Do not use the run button (the triangle) in VS Code for files inside `src` or `tests`. It runs the file from the wrong folder and you get `No module named 'src'`
+
+## Project structure
 
 ```
-Gợi Ý Phim/
-├── main.py                 # điểm vào của chương trình
-├── config.json             # các ngưỡng có thể chỉnh
+Recommend film/
+├── main.py                 # entry point
+├── config.json             # settings we can change
 ├── data/
-│   ├── ml-100k.zip         # file gốc, giữ nguyên
-│   └── ml-100k/            # đã giải nén (có README gốc)
+│   ├── ml-100k.zip         # original file, untouched
+│   └── ml-100k/            # extracted dataset (with its original README)
 ├── src/
-│   ├── models.py           # class Movie, Rating
-│   ├── loaders.py          # đọc u.genre, u.item, u.data (bỏ qua dòng lỗi)
-│   ├── rating_store.py     # class RatingStore: chỉ mục theo user, theo phim, thống kê
-│   ├── config.py           # đọc config.json, có giá trị mặc định
-│   ├── analytics.py        # tìm kiếm, lọc, top phim
-│   ├── recommender.py      # class RecommendationService: hồ sơ user, luật gợi ý
-│   ├── plots.py            # 3 biểu đồ Matplotlib
-│   └── cli.py              # menu dòng lệnh
+│   ├── models.py           # Movie and Rating classes
+│   ├── loaders.py          # reads u.genre, u.item, u.data and skips bad lines
+│   ├── rating_store.py     # RatingStore: indexes by user and by movie, statistics
+│   ├── config.py           # reads config.json with default values
+│   ├── analytics.py        # search, filters, top movies
+│   ├── recommender.py      # RecommendationService: user profile and the rule
+│   ├── plots.py            # 3 Matplotlib charts
+│   └── cli.py              # command-line menu
 ├── tests/
-│   ├── validate.py         # báo cáo kiểm chứng (so sánh giá trị tính tay)
-│   └── test_edge_cases.py  # 26 bài kiểm thử tình huống lỗi
-└── outputs/                # biểu đồ PNG và validation_report.txt
+│   ├── validate.py         # validation report (hand-calculated values)
+│   └── test_edge_cases.py  # unit tests for error cases
+└── outputs/                # PNG charts and validation_report.txt
+```
 
-## Cấu hình (`config.json`)
+## Configuration (`config.json`)
 
-| Khóa | Mặc định | Ý nghĩa |
+| Key | Default | Meaning |
 |---|---|---|
-| `data_dir` | `data/ml-100k` | Thư mục chứa `u.data`, `u.item`, `u.genre` |
-| `min_rating_value` | 1 | Điểm thấp nhất hợp lệ |
-| `max_rating_value` | 5 | Điểm cao nhất hợp lệ (dòng ngoài khoảng bị bỏ qua) |
-| `min_ratings_for_top` | 50 | Số rating tối thiểu để phim được xếp hạng |
-| `top_n` | 10 | Số phim hiển thị trong bảng xếp hạng |
-| `search_max_results` | 20 | Số kết quả tối đa khi tìm kiếm |
-| `favorite_genres_count` | 3 | Số thể loại yêu thích trong hồ sơ người dùng |
-| `recommend_min_ratings` | 30 | Số rating tối thiểu để phim được đưa vào gợi ý |
-| `recommend_top_n` | 10 | Số phim gợi ý trả về |
+| `data_dir` | `data/ml-100k` | Folder with `u.data`, `u.item` and `u.genre` |
+| `min_rating_value` | 1 | Lowest valid rating |
+| `max_rating_value` | 5 | Highest valid rating (rows outside the range are skipped) |
+| `min_ratings_for_top` | 50 | Minimum number of ratings for a movie to enter the top list |
+| `top_n` | 10 | How many movies the top list shows |
+| `search_max_results` | 20 | Maximum number of search results shown |
+| `favorite_genres_count` | 3 | How many favorite genres appear in a user profile |
+| `recommend_min_ratings` | 30 | Minimum ratings for a movie to be recommended |
+| `recommend_top_n` | 10 | How many movies we recommend |
 
-File cấu hình thiếu, sai cú pháp JSON hoặc có giá trị sai kiểu **không làm chương trình dừng**: chương trình in cảnh báo và dùng giá trị mặc định.
+If the file is missing, has invalid JSON, or has a value of the wrong type, the program does **not** stop. It prints a warning and uses the default values
 
-## Về dữ liệu
+## About the data
 
-- `u.data`: phân cách bằng **Tab**, các cột là user id, movie id, rating (1-5), timestamp.
-- `u.item`: phân cách bằng dấu **`|`**, mã hóa **latin-1**. Có 5 cột đầu (id, tên, ngày phát hành, ngày phát hành video, link IMDb) rồi 19 cột cờ 0/1 cho các thể loại. Năm phát hành được tách từ cuối tên phim, ví dụ `Toy Story (1995)`.
-- `u.genre`: tên 19 thể loại, thứ tự khớp với các cột cờ của `u.item`.
+- `u.data` is separated by **tabs** with these columns: user id, movie id, rating (1-5), timestamp
+- `u.item` is separated by the **`|`** character and encoded in **latin-1**. The first 5 columns are id, title, release date, video release date and IMDb link, followed by 19 genre flags (0 or 1). The release year is taken from the end of the title, for example `Toy Story (1995)`
+- `u.genre` lists the 19 genre names in the same order as the flag columns in `u.item`
 
-## Luật gợi ý (không dùng machine learning)
+## Recommendation rule (no machine learning)
 
-Luật: *phổ biến có trọng số trong các thể loại người dùng ưa thích*.
+The rule is *popularity weighted by the user's favorite genres*
 
-1. **Thể loại yêu thích** của người dùng là các thể loại họ đã chấm nhiều phim nhất.
-2. **Trọng số** của một thể loại = số phim người dùng đã chấm thuộc thể loại đó / tổng số phim người dùng đã chấm.
-3. Với mỗi phim **chưa xem** và có ít nhất `recommend_min_ratings` rating:
-   - độ hợp = tổng trọng số của các thể loại yêu thích mà phim có
-   - điểm gợi ý = độ hợp x điểm trung bình của phim
-4. Lấy các phim có điểm cao nhất; khi bằng điểm thì phim nhiều rating hơn xếp trước.
+1. A user's **favorite genres** are the genres they rated the most movies in
+2. The **weight** of a genre is the number of movies the user rated in that genre divided by the total number of movies the user rated
+3. For every **unseen** movie with at least `recommend_min_ratings` ratings, we calculate:
+   - match = sum of the weights of the favorite genres the movie belongs to
+   - score = match × the movie's average rating
+4. We keep the highest scores. If two movies tie, the one with more ratings goes first
 
-Mỗi gợi ý kèm lý do (thể loại khớp, điểm trung bình, số rating). Giới hạn: luật chỉ đếm số phim theo thể loại, không xét người dùng chấm cao hay thấp; người dùng chưa có rating nào thì không gợi ý được.
+Every recommendation comes with a reason (matched genres, average rating, number of ratings). Limits of the rule: it only counts movies per genre and ignores whether the user rated them high or low, and a user with no ratings cannot get recommendations
 
-## Xử lý lỗi
+## Error handling
 
-Chương trình **không dừng đột ngột** trong các tình huống sau:
+The program does not crash in these cases
 
-- User ID không tồn tại: thông báo không tìm thấy.
-- Phim chưa có rating: hiển thị "chưa có rating", không đưa vào bảng xếp hạng.
-- Dòng dữ liệu hỏng (sai số cột, giá trị không phải số, điểm ngoài khoảng cho phép, dòng trống): bỏ qua và đếm số dòng bị bỏ qua.
-- Rating trỏ tới phim không có trong `u.item`: tách riêng, không đưa vào chỉ mục.
-- Dữ liệu nhập từ menu sai (năm không phải số, thể loại không có, lựa chọn ngoài menu): hỏi lại.
+- Unknown user ID: it says the user was not found
+- Movie with no ratings: it shows "no ratings yet" and leaves it out of the top list
+- Malformed data row (wrong number of columns, value that is not a number, rating out of range, blank line): it skips the row and counts how many were skipped
+- Rating for a movie that is not in `u.item`: it is kept separately and not used in the indexes
+- Wrong menu input (a year that is not a number, an unknown genre, an option outside the menu): it asks again
 
-## Biểu đồ
+## Charts
 
-Chạy menu 5 (hoặc `python -m src.plots`), ảnh lưu trong `outputs`:
+Run `python -m src.plots` and the images are saved in `outputs`
 
-1. `rating_distribution.png`: phân bố điểm rating.
-2. `ratings_per_genre.png`: số lượt rating theo thể loại (một phim nhiều thể loại được tính cho từng thể loại, nên tổng lớn hơn 100.000).
-3. `top_movies.png`: top phim theo điểm trung bình, chỉ gồm phim đủ số rating tối thiểu.
+1. `rating_distribution.png`: how many ratings each score (1-5) has
+2. `ratings_per_genre.png`: number of ratings per genre (a movie with several genres counts for each of them, so the total is bigger than 100,000)
+3. `top_movies.png`: top movies by average rating, only movies with enough ratings
 
-## Kiểm chứng
+## Validation
 
-`python -m tests.validate` so sánh các giá trị **tính tay bằng PowerShell trực tiếp từ file gốc** (không dùng code của chương trình) với giá trị chương trình tính ra, rồi lưu bảng vào `outputs/validation_report.txt`.
+`python -m tests.validate` compares values we **calculated by hand in PowerShell directly from the raw files** (without using our program's code) with the values the program produces. The table is saved to `outputs/validation_report.txt`
 
-| # | Giá trị | Tính tay | Chương trình | Kết quả |
+| # | Value | By hand | Program | Result |
 |---|---|---|---|---|
-| 1 | Tổng số rating | 100000 | 100000 | PASS |
-| 2 | Số user khác nhau | 943 | 943 | PASS |
-| 3 | Số phim | 1682 | 1682 | PASS |
-| 4 | Điểm trung bình toàn bộ | 3.529860 | 3.529860 | PASS |
-| 5 | Số rating của phim 1 (Toy Story) | 452 | 452 | PASS |
-| 6 | Điểm trung bình của phim 1 | 3.878319 | 3.878319 | PASS |
-| 7 | Số rating có điểm 5 | 21201 | 21201 | PASS |
+| 1 | Total ratings | 100000 | 100000 | PASS |
+| 2 | Distinct users | 943 | 943 | PASS |
+| 3 | Number of movies | 1682 | 1682 | PASS |
+| 4 | Overall average rating | 3.529860 | 3.529860 | PASS |
+| 5 | Ratings of movie 1 (Toy Story) | 452 | 452 | PASS |
+| 6 | Average rating of movie 1 | 3.878319 | 3.878319 | PASS |
+| 7 | Number of 5-star ratings | 21201 | 21201 | PASS |
 
-Lệnh PowerShell đã dùng cho từng giá trị nằm trong `outputs/validation_report.txt`.
+The PowerShell commands we used for each value are written in `outputs/validation_report.txt`
 
-## Kiểm thử
+## Tests
 
-`python -m unittest tests.test_edge_cases -v` chạy 26 bài kiểm thử trên dữ liệu nhỏ tự tạo (không cần file MovieLens): dòng dữ liệu hỏng, user lạ, phim chưa có rating, kho dữ liệu rỗng, ngưỡng rating tối thiểu, lọc theo năm và thể loại, luật gợi ý, file cấu hình sai. Tất cả phải ra `OK`.
+`python -m unittest tests.test_edge_cases -v` runs the unit tests on a tiny dataset we made ourselves, so it does not need the MovieLens files. It covers bad data rows, unknown users, movies with no ratings, an empty store, the minimum rating threshold, year and genre filters, the recommendation rule, and broken config files. Every test should say `OK`
 
+## Team
 
-## Nguồn dữ liệu
+| Member | Part | Main files |
+|---|---|---|
+| (name) | Dataset, environment, config file | `config.json`, `src/config.py` |
+| (name) | Loaders and indexes | `src/models.py`, `src/loaders.py`, `src/rating_store.py` |
+| (name) | Analytics, search, profile, recommendation rule | `src/analytics.py`, `src/recommender.py` |
+| (name) | Charts, tests, documentation, menu | `src/plots.py`, `src/cli.py`, `tests/`, `README.md` |
 
-MovieLens 100K do GroupLens Research (Đại học Minnesota) cung cấp. Điều kiện sử dụng nằm trong file `README` đi kèm bộ dữ liệu. Khi trích dẫn: F. Maxwell Harper và Joseph A. Konstan, *The MovieLens Datasets: History and Context*, ACM Transactions on Interactive Intelligent Systems 5(4), 2015.
+## Data source
+
+MovieLens 100K is provided by GroupLens Research (University of Minnesota). The terms of use are in the `README` that comes with the dataset. When citing: F. Maxwell Harper and Joseph A. Konstan, *The MovieLens Datasets: History and Context*, ACM Transactions on Interactive Intelligent Systems 5(4), 2015
