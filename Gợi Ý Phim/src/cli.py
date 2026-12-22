@@ -126,7 +126,7 @@ def run_cli(store, service, config):
     while True:
         print(MENU)
         try:
-            choice = input("Select function: ").strip()
+            choice = input("Select option: ").strip()
             if choice == "0":
                 break
             action = actions.get(choice)
