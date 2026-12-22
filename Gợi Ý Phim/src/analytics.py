@@ -48,7 +48,7 @@ if __name__ == "__main__":
 
     config, warnings = load_config()
     for w in warnings:
-        print("Cảnh báo:", w)
+        print("Warning:", w)
 
     data_dir = config["data_dir"]
     genre_names = load_genres(f"{data_dir}/u.genre")

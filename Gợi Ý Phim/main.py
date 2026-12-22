@@ -7,7 +7,7 @@ from src.recommender import RecommendationService
 def main():
     config, warnings = load_config()
     for w in warnings:
-        print("Cảnh báo:", w)
+        print("Warning:", w)
     
     data_dir = config["data_dir"]
     try:
@@ -18,13 +18,13 @@ def main():
                                         config["max_rating_value"])
         
     except FileNotFoundError as e:
-        print(f"Lỗi không tìm thấy file dữ liệu: {e.filename}")
-        print("Vui lòng kiểm tra lại đường dẫn dữ liệu trong config")
+        print(f"Error: Data file not found: {e.filename}")
+        print("Please double-check the data path in the config.")
         return
     
 
-    print(f"Đã tải {len(movies)} phim, bỏ qua {len(skipped_movies)} dòng")
-    print(f"Đã tải {len(ratings)} rating, bỏ qua {len(skipped_ratings)} dòng")
+    print(f"Loaded {len(movies)} movies, skipped {len(skipped_movies)} lines")
+    print(f"Loaded {len(ratings)} ratings, skipped {len(skipped_ratings)} lines")
         
     store = RatingStore(movies, ratings)
     recommender = RecommendationService(store, config)

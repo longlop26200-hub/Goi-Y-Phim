@@ -110,11 +110,11 @@ if __name__ == "__main__":
     ratings, _ = load_ratings("data/ml-100k/u.data")
     store = RatingStore(movies, ratings)
 
-    print("Tổng rating trong mục:", store.rating_count)
-    print("Làm gì có phim này? :", len(store.orphan_ratings))
-    print("id người dùng:", len(store.user_ids()))
-    print("Điểm trung bình toàn bộ:", round(store.global_mean(), 4))
-    print("Phân bố điểm:", store.rating_distribution())
-    print("Phim 1:", store.title_of(1), "| số rating:", store.movie_rating_count(1),
-          "| trung bình:", round(store.movie_mean(1), 3))
-    print("người dùng lạ 99999:", store.get_user_ratings(99999), store.user_mean(99999))
+    print("Total rating in the category:", store.rating_count)
+    print("What is this movie? :", len(store.orphan_ratings))
+    print("User IDs:", len(store.user_ids()))
+    print("Global average rating:", round(store.global_mean(), 4))
+    print("Rating distribution:", store.rating_distribution())
+    print("Movie 1:", store.title_of(1), "| number of ratings:", store.movie_rating_count(1),
+          "| average:", round(store.movie_mean(1), 3))
+    print("unknown user 99999:", store.get_user_ratings(99999), store.user_mean(99999))

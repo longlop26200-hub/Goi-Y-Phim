@@ -10,7 +10,7 @@ class Movie:
     
     #Ktr phim co nam hay khong
     def title_with_year(self):
-        year = self.year if self.year is not None else "No infomation"
+        year = self.year if self.year is not None else "No information available"
         return f"{self.title} ({year})"
     
     #Ktr phim co thuoc the loai hay khong

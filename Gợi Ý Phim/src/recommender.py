@@ -75,7 +75,7 @@ class RecommendationService:
     def explain(rec):
     #Một câu giải thích vì sao phim được gợi ý
         genres = ", ".join(rec["matched_genres"])
-        return f"hợp thể loại {genres}; {rec['mean']:.2f} điểm TB từ {rec['count']} rating"
+        return f"Suitable for {genres}; {rec['mean']:.2f} average rating from {rec['count']} ratings"
 
 
 if __name__ == "__main__":
@@ -85,7 +85,7 @@ if __name__ == "__main__":
 
     config, warnings = load_config()
     for w in warnings:
-        print("Cảnh báo:", w)
+        print("Warning:", w)
 
     data_dir = config["data_dir"]
     genre_names = load_genres(f"{data_dir}/u.genre")
@@ -98,15 +98,15 @@ if __name__ == "__main__":
     for user_id in (1, 99999):
         profile = service.user_profile(user_id)
         if profile is None:
-            print(f"User {user_id}: không tồn tại hoặc chưa chấm phim nào.\n")
+            print(f"User {user_id}: does not exist or has not rated any movies.\n")
             continue
 
-        print(f"User {user_id}: {profile['rating_count']} rating, "
-              f"điểm trung bình {profile['mean_rating']:.3f}")
-        print("  Thể loại yêu thích:",
-              ", ".join(f"{g} ({n} phim)" for g, n in profile["favorite_genres"]))
-        print(f"  Gợi ý top {config['recommend_top_n']}:")
+        print(f"User {user_id}: {profile['rating_count']} ratings, "
+              f"average rating {profile['mean_rating']:.3f}")
+        print("  Favorite genres:",
+              ", ".join(f"{g} ({n} movies)" for g, n in profile["favorite_genres"]))
+        print(f"  Recommended top {config['recommend_top_n']}:")
         for rank, rec in enumerate(service.recommend(user_id), start=1):
             print(f"  {rank:>2}. {rec['movie'].title_with_year()} "
-                  f"[điểm {rec['score']:.2f}] - {service.explain(rec)}")
+                  f"[rating {rec['score']:.2f}] - {service.explain(rec)}")
         print()
