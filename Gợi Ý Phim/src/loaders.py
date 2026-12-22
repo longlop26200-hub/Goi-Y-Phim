@@ -2,10 +2,8 @@ import re
 
 from src.models import Movie, Rating
 
-#khop nam o cuoi tieu de phim 
 YEAR_PATTERN = re.compile(r'\((\d{4})\)$')
 
-#doc u.genre de tra ve list ten the loai phim theo dung thu tu cot co trong u.item
 def load_genres(genres_file):
     by_index = {}
     with open(genres_file, encoding="latin-1") as f:
@@ -17,7 +15,7 @@ def load_genres(genres_file):
             by_index[int(index)] = name
     return [by_index[i] for i in sorted(by_index)]
 
-#hien nam sau tieu de neu co
+#split the year from the title, if there is one
 def split_title_year(title):
     match = YEAR_PATTERN.search(title)
     if match:
@@ -30,7 +28,7 @@ def split_title_year(title):
 def load_movies(item_path, genre_names):
     movies = {}
     skipped = []
-    expected_columns = 5 + len(genre_names)  #5 cot dau voi cac cot co the loai
+    expected_columns = 5 + len(genre_names)  #the first 5 columns plus the genre columns
 
     with open(item_path, encoding="latin-1") as f:
         for line_no, line in enumerate(f, start=1):
@@ -40,13 +38,13 @@ def load_movies(item_path, genre_names):
 
             parts = line.split("|")
             if len(parts) != expected_columns:
-                skipped.append((line_no, "sai số cột"))
+                skipped.append((line_no, "wrong number of columns"))
                 continue
 
             try:
                 movie_id = int(parts[0])
             except ValueError:
-                skipped.append((line_no, "movie id không phải số"))
+                skipped.append((line_no, "movie id is not a number"))
                 continue
 
             title, year = split_title_year(parts[1])
@@ -57,7 +55,6 @@ def load_movies(item_path, genre_names):
 
     return movies, skipped
 
-#Đọc u.data (phân cách bằng Tab). Trả về (list Rating, list các dòng bị bỏ qua)
 def load_ratings(data_path, min_rating=1, max_rating=5):
     ratings = []
     skipped = []
@@ -70,7 +67,7 @@ def load_ratings(data_path, min_rating=1, max_rating=5):
 
             parts = line.split("\t")
             if len(parts) != 4:
-                skipped.append((line_no, "sai số cột"))
+                skipped.append((line_no, "wrong number of columns"))
                 continue
 
             try:
@@ -79,11 +76,11 @@ def load_ratings(data_path, min_rating=1, max_rating=5):
                 value = int(parts[2])
                 timestamp = int(parts[3])
             except ValueError:
-                skipped.append((line_no, "dữ liệu không hợp lệ"))
+                skipped.append((line_no, "invalid data"))
                 continue
 
             if not (min_rating <= value <= max_rating):
-                skipped.append((line_no, "giá trị rating ngoài khoảng cho phép"))
+                skipped.append((line_no, "rating value outside the allowed range"))
                 continue
 
             ratings.append(Rating(user_id, movie_id, value, timestamp))
@@ -95,7 +92,7 @@ if __name__ == "__main__":
     movies, skipped_movies = load_movies("data/ml-100k/u.item", genre_names)
     ratings, skipped_ratings = load_ratings("data/ml-100k/u.data")
 
-    print(f"Loaded {len(movies)} movies, skipped {len(skipped_movies)} lines.")
-    print(f"Loaded {len(ratings)} ratings, skipped {len(skipped_ratings)} lines.")
+    print(f"Loaded {len(movies)} movies, skipped {len(skipped_movies)} lines")
+    print(f"Loaded {len(ratings)} ratings, skipped {len(skipped_ratings)} lines")
     print(movies[1])  
-    print(ratings[0])  
+    print(ratings[0])
