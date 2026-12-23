@@ -119,9 +119,9 @@ If the file is missing, has invalid JSON, or has a value of the wrong type, the 
 
 The rule is *popularity weighted by the user's favorite genres*
 
-1. A user's **favorite genres** are the genres they rated the most movies in
-2. The **weight** of a genre is the number of movies the user rated in that genre divided by the total number of movies the user rated
-3. For every **unseen** movie with at least `recommend_min_ratings` ratings, we calculate:
+1. A user's favorite genres are the genres they rated the most movies in
+2. The weight of a genre is the number of movies the user rated in that genre divided by the total number of movies the user rated
+3. For every unseen movie with at least `recommend_min_ratings` ratings, we calculate:
    - match = sum of the weights of the favorite genres the movie belongs to
    - score = match × the movie's average rating
 4. We keep the highest scores. If two movies tie, the one with more ratings goes first
