@@ -14,12 +14,4 @@ Dữ liệu: data/ml-100k (MovieLens 100K)
 ----------------------------------------------------------------------------------
 Tổng kết: 7/7 giá trị khớp.
 
-Cách tính tay (PowerShell, trực tiếp từ file gốc, không dùng code của chương trình):
-  $d = Import-Csv -Path data\ml-100k\u.data -Delimiter "`t" -Header user,movie,rating,time
-  1. Tổng số rating: $d.Count
-  2. Số user khác nhau: ($d.user | Select-Object -Unique).Count
-  3. Số phim: (Get-Content data\ml-100k\u.item).Count
-  4. Điểm trung bình toàn bộ: ($d | Measure-Object -Property rating -Average).Average
-  5. Số rating của phim 1 (Toy Story): ($d | Where-Object { $_.movie -eq "1" }).Count
-  6. Điểm trung bình của phim 1: ($d | Where-Object { $_.movie -eq "1" } | Measure-Object -Property rating -Average).Average
-  7. Số rating có điểm 5: ($d | Where-Object { $_.rating -eq "5" }).Count
+
